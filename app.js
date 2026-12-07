@@ -268,7 +268,7 @@
           ${saved ? `<div class="save-note">You save ${money(saved)} vs. estimated retail</div>` : ""}
           <ul>
             <li>Brand-name product, new condition</li>
-            <li>Local pickup, pay when you pick up</li>
+            <li>Local pickup. Pay with cash, card, Apple Pay, Zelle, PayPal or Venmo</li>
             <li>Questions? Text <a href="sms:${SHOP_PHONE}">(520) 526-4710</a></li>
           </ul>
           ${p.soldOut ? `<button class="btn btn-primary btn-block" disabled>Sold out</button>` : `
@@ -391,6 +391,12 @@
         <h3>Order sent!</h3>
         <p class="muted">Order <strong>${orderNo}</strong> · ${money(subtotal)}<br>Marlyn will text or call you soon to confirm and set a pickup time.</p>
         <div class="actions">
+          <p class="muted small" style="margin:0">Want to pay now? Zelle, PayPal or Venmo, and include order ${orderNo} in the note:</p>
+          <div class="pay-mini">
+            <a class="btn btn-ghost" href="#pay" data-close>Zelle</a>
+            <a class="btn btn-ghost" href="#pay" data-close>PayPal</a>
+            <a class="btn btn-ghost" href="#pay" data-close>Venmo</a>
+          </div>
           <a class="btn btn-ghost" href="${smsHref}">Also text the order to Marlyn</a>
           <button class="btn btn-primary" data-close>Continue shopping</button>
         </div></div>`;
@@ -440,6 +446,10 @@
     document.addEventListener("click", (e) => {
       const t = e.target.closest("button, a, article, .overlay, .modal");
       if (!t) return;
+      if (t.dataset.copy) {
+        navigator.clipboard?.writeText(t.dataset.copy).then(() => toast("Number copied"), () => toast(t.dataset.copy));
+        return;
+      }
       if (t.matches("[data-close]") || t.matches(".overlay") || (t.matches(".modal") && e.target === t)) {
         const inCheckout = t.closest("#checkoutModal") || e.target.id === "checkoutModal";
         closeAll();
