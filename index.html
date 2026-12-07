@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Titi Shop | Personal Care &amp; Laundry Deals</title>
+  <meta name="description" content="Name-brand personal care, hair care, skin care and laundry products at up to 35% off retail. Order online and pick up locally.">
+  <meta name="theme-color" content="#1f1a24">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23d6336c'/><text x='32' y='44' font-size='34' text-anchor='middle' font-family='Georgia,serif' fill='white'>T</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <div class="announcement">
+    <span>Save up to <strong id="annSave">35%</strong> off retail on name brands</span>
+    <span class="dot">•</span>
+    <span>Order online, then pick up locally</span>
+    <span class="dot">•</span>
+    <a href="sms:+15205264710">Text (520) 526-4710</a>
+  </div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu">
+        <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+      <a href="#" class="logo">Titi<span>Shop</span></a>
+      <nav class="main-nav" id="mainNav">
+        <a href="#shop" data-nav="All">Shop all</a>
+        <a href="#shop" data-nav="Skin Care">Skin care</a>
+        <a href="#shop" data-nav="Hair">Hair</a>
+        <a href="#shop" data-nav="Body Wash">Bath &amp; body</a>
+        <a href="#shop" data-nav="Laundry">Laundry</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <div class="header-actions">
+        <label class="search">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input type="search" id="searchInput" placeholder="Search products" aria-label="Search products">
+        </label>
+        <button class="icon-btn search-toggle" id="searchToggle" aria-label="Search">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        </button>
+        <button class="icon-btn cart-btn" id="cartBtn" aria-label="Open cart">
+          <svg viewBox="0 0 24 24"><path d="M6 7h12l-1 13H7L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+          <span class="cart-count" id="cartCount">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <p class="eyebrow">Name brands · Small-shop prices</p>
+          <h1>Everyday essentials, for less.</h1>
+          <p class="lede">Skin care, hair care, bath &amp; body, shaving, makeup and laundry from the brands you already love, priced well below the big stores.</p>
+          <div class="hero-ctas">
+            <a href="#shop" class="btn btn-primary">Shop now</a>
+            <a href="#how" class="btn btn-ghost">How ordering works</a>
+          </div>
+        </div>
+        <div class="hero-card">
+          <div class="hero-stat"><span class="big" id="heroSave">35%</span><span>max savings vs. retail</span></div>
+          <div class="hero-stat"><span class="big" id="heroCount">80+</span><span>products in stock</span></div>
+          <div class="hero-stat"><span class="big">$2</span><span>items starting at</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="collections container" aria-label="Shop by collection">
+      <button class="collection" data-collection="Skin Care"><span class="c-swatch" style="--c:#f5d0dc"></span>Skin care</button>
+      <button class="collection" data-collection="Hair"><span class="c-swatch" style="--c:#e3d5f5"></span>Hair care</button>
+      <button class="collection" data-collection="Body Wash"><span class="c-swatch" style="--c:#cfe8f3"></span>Bath &amp; body</button>
+      <button class="collection" data-collection="Deodorant"><span class="c-swatch" style="--c:#d7efd9"></span>Deodorant</button>
+      <button class="collection" data-collection="Shaving"><span class="c-swatch" style="--c:#fde7c8"></span>Shaving</button>
+      <button class="collection" data-collection="Laundry"><span class="c-swatch" style="--c:#d6e0fb"></span>Laundry</button>
+    </section>
+
+    <section id="shop" class="shop container">
+      <div class="shop-head">
+        <div>
+          <h2 id="shopTitle">All products</h2>
+          <p class="muted" id="resultCount">Loading products…</p>
+        </div>
+        <label class="sort">Sort by
+          <select id="sortSelect">
+            <option value="featured">Featured</option>
+            <option value="savings">Biggest savings</option>
+            <option value="price-asc">Price: low to high</option>
+            <option value="price-desc">Price: high to low</option>
+            <option value="az">Name: A to Z</option>
+          </select>
+        </label>
+      </div>
+      <div class="chips" id="categoryChips" role="tablist" aria-label="Filter by category"></div>
+      <div class="grid" id="productGrid" aria-live="polite"></div>
+    </section>
+
+    <section id="how" class="how">
+      <div class="container">
+        <h2>How ordering works</h2>
+        <div class="steps">
+          <div class="step"><span>1</span><h3>Add to cart</h3><p>Browse and add what you need. Prices are already discounted.</p></div>
+          <div class="step"><span>2</span><h3>Send your order</h3><p>Check out with your name and phone number. No card is needed online.</p></div>
+          <div class="step"><span>3</span><h3>We confirm</h3><p>Marlyn texts or calls you to confirm availability and set a pickup time.</p></div>
+          <div class="step"><span>4</span><h3>Pick up &amp; pay</h3><p>Pay when you pick up your order.</p></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="contact">
+    <div class="container footer-inner">
+      <div>
+        <a href="#" class="logo light">Titi<span>Shop</span></a>
+        <p>Name-brand personal care and laundry essentials at small-shop prices.</p>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <p>Marlyn Rodriguez</p>
+        <p><a href="tel:+15205264710">+1 (520) 526-4710</a></p>
+        <p><a href="mailto:143marlyn@gmail.com">143marlyn@gmail.com</a></p>
+      </div>
+      <div>
+        <h4>Shop</h4>
+        <p><a href="#shop" data-nav="All">All products</a></p>
+        <p><a href="#shop" data-nav="Laundry">Laundry</a></p>
+        <p><a href="#how">How ordering works</a></p>
+      </div>
+    </div>
+    <div class="container copyright">© <span id="year"></span> Titi Shop. Retail prices are estimates.</div>
+  </footer>
+
+  <!-- Cart drawer -->
+  <div class="overlay" id="overlay"></div>
+  <aside class="drawer" id="cartDrawer" aria-label="Shopping cart" aria-hidden="true">
+    <div class="drawer-head">
+      <h3>Your cart</h3>
+      <button class="icon-btn" data-close aria-label="Close cart"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="drawer-body" id="cartItems"></div>
+    <div class="drawer-foot" id="cartFoot">
+      <div class="row"><span>Subtotal</span><strong id="cartSubtotal">$0.00</strong></div>
+      <div class="row savings" id="cartSavingsRow"><span>You save</span><span id="cartSavings">$0.00</span></div>
+      <p class="muted small">Pay at pickup. Prices confirmed when we contact you.</p>
+      <button class="btn btn-primary btn-block" id="checkoutBtn">Check out</button>
+    </div>
+  </aside>
+
+  <!-- Product quick view -->
+  <div class="modal" id="productModal" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-card product-modal">
+      <button class="icon-btn modal-close" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <div id="productModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Checkout -->
+  <div class="modal" id="checkoutModal" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-card checkout-modal">
+      <button class="icon-btn modal-close" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <div id="checkoutBody">
+        <h3>Checkout</h3>
+        <p class="muted">Send your order and Marlyn will contact you to confirm and set up pickup.</p>
+        <form id="checkoutForm" name="order" method="POST" data-netlify="true" netlify-honeypot="bot-field">
+          <input type="hidden" name="form-name" value="order">
+          <input type="hidden" name="subject" value="New Titi Shop order (%{submissionId})">
+          <p hidden><label>Leave blank <input name="bot-field"></label></p>
+          <label>Full name<input name="name" required autocomplete="name"></label>
+          <label>Phone<input name="phone" type="tel" required autocomplete="tel" placeholder="(520) 555-0123"></label>
+          <label>Email (optional)<input name="email" type="email" autocomplete="email"></label>
+          <label>How would you like to get it?
+            <select name="fulfillment">
+              <option>Local pickup</option>
+              <option>Ask about delivery</option>
+            </select>
+          </label>
+          <label>Notes (optional)<textarea name="notes" rows="2" placeholder="Best time to reach you, scents, etc."></textarea></label>
+          <input type="hidden" name="order">
+          <input type="hidden" name="total">
+          <div class="summary" id="checkoutSummary"></div>
+          <button class="btn btn-primary btn-block" type="submit" id="placeOrderBtn">Send order</button>
+          <p class="form-error" id="formError" hidden></p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
