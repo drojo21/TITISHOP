@@ -44,20 +44,20 @@
     bag: '<path d="M6 7h12l-1 13H7L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/>',
   };
   const STYLES = {
-    "Hand Soap": ["#fbe3ea", "#8c2f4d", "pump"],
-    "Hair Styling": ["#ece3f8", "#55358a", "spray"],
-    "Hair Treatment": ["#f1e6fb", "#5b3192", "drop"],
-    "Shampoo/Conditioner": ["#e7e2fb", "#3f3a8f", "bottle"],
-    "Skin Care": ["#fde6ee", "#a3264f", "sparkle"],
-    "Lotion": ["#fff0e1", "#94531b", "jar"],
-    "Body Care": ["#e3f1f7", "#1f5f7a", "jar"],
-    "Bar Soap": ["#e6f4f1", "#1f6a5b", "bar"],
-    "Body Wash": ["#dff0fa", "#1c5d86", "bottle"],
-    "Men's Body Wash": ["#dfe7f3", "#26406b", "bottle"],
-    "Shaving": ["#fdf0d8", "#8a5a12", "razor"],
-    "Deodorant": ["#e2f3e4", "#2b6a39", "spray"],
-    "Makeup": ["#fbe0e6", "#9b1c3c", "lips"],
-    "Laundry": ["#dfe7fd", "#2848a0", "basket"],
+    "Hand Soap": ["#ffe0ee", "#b0105a", "pump"],
+    "Hair Styling": ["#f6dcf3", "#8e1c7c", "spray"],
+    "Hair Treatment": ["#f3dcf7", "#7d1f93", "drop"],
+    "Shampoo/Conditioner": ["#fbd5ea", "#a3125e", "bottle"],
+    "Skin Care": ["#ffe4ef", "#c2125f", "sparkle"],
+    "Lotion": ["#ffeaf2", "#a8325f", "jar"],
+    "Body Care": ["#fde0ec", "#9c1d55", "jar"],
+    "Bar Soap": ["#fff0f6", "#b0105a", "bar"],
+    "Body Wash": ["#ffd9ea", "#a3125e", "bottle"],
+    "Men's Body Wash": ["#2a1622", "#ff7fb6", "bottle"],
+    "Shaving": ["#f9e1ea", "#8c1846", "razor"],
+    "Deodorant": ["#fcd2e5", "#9b0c4b", "spray"],
+    "Makeup": ["#ff9cc8", "#5c0630", "lips"],
+    "Laundry": ["#efe0fb", "#6a2a96", "basket"],
   };
   const styleFor = (cat) => STYLES[cat] || ["#f1edf4", "#3d3446", "bag"];
 
@@ -496,7 +496,7 @@
       const inStock = products.filter((p) => !p.soldOut).length;
       $("#heroCount").textContent = inStock;
       const min = Math.min(...products.map((p) => p.price));
-      $(".hero-stat:last-child .big").textContent = priceLabel(min);
+      $("#heroMin").textContent = priceLabel(min);
       const maxSave = Math.max(0, ...products.filter((p) => p.retail).map((p) => Math.round((1 - p.price / p.retail) * 100)));
       if (maxSave) { $("#heroSave").textContent = maxSave + "%"; $("#annSave").textContent = maxSave + "%"; }
       renderChips();

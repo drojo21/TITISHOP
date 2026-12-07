@@ -1,6 +1,6 @@
 # Titi Shop
 
-An online storefront for Marlyn Rodriguez's personal care and laundry shop, hosted on Netlify.
+An online storefront for Marlyn Rodriguez ("Titi", Instagram @titi.rdz16): personal care and laundry deals, hosted on Netlify. Styled after the Titi Instagram brand: hot pink and black, comic "Mega Sale" lettering, neon signs.
 
 ## How products work
 

@@ -3,13 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Titi Shop | Personal Care &amp; Laundry Deals</title>
+  <title>Titi Shop | Shop · Slay · Save</title>
   <meta name="description" content="Name-brand personal care, hair care, skin care and laundry products at up to 35% off retail. Order online and pick up locally.">
-  <meta name="theme-color" content="#1f1a24">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23d6336c'/><text x='32' y='44' font-size='34' text-anchor='middle' font-family='Georgia,serif' fill='white'>T</text></svg>">
+  <meta name="theme-color" content="#e91e78">
+  <meta property="og:title" content="Titi Shop | Shop · Slay · Save">
+  <meta property="og:description" content="Name-brand personal care and laundry deals, up to 40% off retail.">
+  <meta property="og:image" content="assets/logo.webp">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="assets/logo-small.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Pacifico&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -17,7 +21,7 @@
   <div class="announcement">
     <span>Save up to <strong id="annSave">35%</strong> off retail on name brands</span>
     <span class="dot">•</span>
-    <span>Order online, then pick up locally</span>
+    <span>Shop · Slay · Save 💗</span>
     <span class="dot">•</span>
     <a href="sms:+15205264710">Text (520) 526-4710</a>
   </div>
@@ -27,7 +31,7 @@
       <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu">
         <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
       </button>
-      <a href="#" class="logo">Titi<span>Shop</span></a>
+      <a href="#" class="logo"><img src="assets/logo-small.png" alt="" width="44" height="44">Titi<span>Shop</span></a>
       <nav class="main-nav" id="mainNav">
         <a href="#shop" data-nav="All">Shop all</a>
         <a href="#shop" data-nav="Skin Care">Skin care</a>
@@ -35,6 +39,7 @@
         <a href="#shop" data-nav="Body Wash">Bath &amp; body</a>
         <a href="#shop" data-nav="Laundry">Laundry</a>
         <a href="#contact">Contact</a>
+        <a href="https://www.instagram.com/titi.rdz16" target="_blank" rel="noopener">Instagram</a>
       </nav>
       <div class="header-actions">
         <label class="search">
@@ -54,20 +59,26 @@
 
   <main>
     <section class="hero">
+      <div class="sparkles" aria-hidden="true"></div>
       <div class="container hero-inner">
         <div class="hero-copy">
-          <p class="eyebrow">Name brands · Small-shop prices</p>
-          <h1>Everyday essentials, for less.</h1>
-          <p class="lede">Skin care, hair care, bath &amp; body, shaving, makeup and laundry from the brands you already love, priced well below the big stores.</p>
+          <p class="neon small-neon">You deserve all the good deals ♡</p>
+          <h1 class="burst">Mega<br>Sale!</h1>
+          <p class="lede">Name-brand skin care, hair care, bath &amp; body, makeup and laundry at <strong>up to <span id="heroSave">35%</span> off retail</strong>. Treat yourself today!</p>
           <div class="hero-ctas">
-            <a href="#shop" class="btn btn-primary">Shop now</a>
+            <a href="#shop" class="btn btn-primary">Shop the deals</a>
             <a href="#how" class="btn btn-ghost">How ordering works</a>
           </div>
+          <div class="hero-mini">
+            <span><strong id="heroCount">80+</strong> products</span>
+            <span>from <strong id="heroMin">$2</strong></span>
+            <span>Pay at pickup</span>
+          </div>
         </div>
-        <div class="hero-card">
-          <div class="hero-stat"><span class="big" id="heroSave">35%</span><span>max savings vs. retail</span></div>
-          <div class="hero-stat"><span class="big" id="heroCount">80+</span><span>products in stock</span></div>
-          <div class="hero-stat"><span class="big">$2</span><span>items starting at</span></div>
+        <div class="hero-art">
+          <img src="assets/logo.webp" alt="Titi holding a fan of coupons under a Mega Sale sign" width="520" height="520">
+          <span class="bubble b1">Coupons &amp; more wins!</span>
+          <span class="bubble b2">Good deals,<br>good vibes</span>
         </div>
       </div>
     </section>
@@ -80,6 +91,11 @@
       <button class="collection" data-collection="Shaving"><span class="c-swatch" style="--c:#fde7c8"></span>Shaving</button>
       <button class="collection" data-collection="Laundry"><span class="c-swatch" style="--c:#d6e0fb"></span>Laundry</button>
     </section>
+
+    <div class="marquee" aria-hidden="true"><div class="marquee-track">
+      <span>Shop · Slay · Save ♡</span><span>Good deals, good vibes ♡</span><span>Treat yourself today ♡</span><span>Shop more, feel good ♡</span><span>Coupons &amp; more wins ♡</span>
+      <span>Shop · Slay · Save ♡</span><span>Good deals, good vibes ♡</span><span>Treat yourself today ♡</span><span>Shop more, feel good ♡</span><span>Coupons &amp; more wins ♡</span>
+    </div></div>
 
     <section id="shop" class="shop container">
       <div class="shop-head">
@@ -104,6 +120,7 @@
     <section id="how" class="how">
       <div class="container">
         <h2>How ordering works</h2>
+        <p class="neon center-neon">Shop · Slay · Save</p>
         <div class="steps">
           <div class="step"><span>1</span><h3>Add to cart</h3><p>Browse and add what you need. Prices are already discounted.</p></div>
           <div class="step"><span>2</span><h3>Send your order</h3><p>Check out with your name and phone number. No card is needed online.</p></div>
@@ -117,8 +134,9 @@
   <footer class="site-footer" id="contact">
     <div class="container footer-inner">
       <div>
-        <a href="#" class="logo light">Titi<span>Shop</span></a>
-        <p>Name-brand personal care and laundry essentials at small-shop prices.</p>
+        <a href="#" class="logo light"><img src="assets/logo-small.png" alt="" width="44" height="44">Titi<span>Shop</span></a>
+        <p>Good deals, good vibes. Name-brand personal care and laundry essentials at small-shop prices.</p>
+        <p><a class="ig" href="https://www.instagram.com/titi.rdz16" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg>@titi.rdz16</a></p>
       </div>
       <div>
         <h4>Contact</h4>
