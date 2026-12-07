@@ -33,3 +33,14 @@ If sending fails, the customer is offered a pre-written text message to (520) 52
 - `app.js`: loads products, handles the cart and checkout
 - `products.csv`: backup copy of the price list
 - `netlify.toml`: Netlify settings (no build step)
+
+## Orders spreadsheet (Google Sheets + Apps Script)
+
+Orders are also saved to the Google Sheet **Titi Shop Orders**
+(https://docs.google.com/spreadsheets/d/1e-YsIIpTghMUpA9bKWvX8Rky0Dx9zIcIu7X-3TwWDqE/edit):
+
+- **Orders** tab: one row per order, with Status, Paid and Payment Method columns to fill in.
+- **Order Items** tab: one row per product ordered, for tracking what sells.
+
+The receiver is `google-apps-script/Code.gs`. Setup steps are at the top of that file.
+Its web app URL goes in `ORDERS_URL` at the top of `app.js`.

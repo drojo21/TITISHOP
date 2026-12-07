@@ -17,6 +17,9 @@
   const SHOP_PHONE = "+15205264710";
   const SHOP_EMAIL = "143marlyn@gmail.com";
   const CART_KEY = "titishop-cart-v1";
+  // Google Apps Script web app that saves orders to the "Titi Shop Orders" sheet.
+  // Paste the deployment URL (ends in /exec) here. Leave "" to turn it off.
+  const ORDERS_URL = "";
 
   // Collections group several sheet categories together.
   const GROUPS = {
@@ -370,15 +373,27 @@
 
     const data = new FormData(form);
     const msg = `Hi Marlyn! I'd like to order (${data.get("name")}, ${data.get("phone")}):\n${text}`;
-    let sent = false;
-    try {
-      const res = await fetch("/", {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams(data).toString(),
-      });
-      sent = res.ok;
-    } catch { sent = false; }
+    // Save to the Google Sheet (best effort; the browser can't read the reply).
+    const toSheet = ORDERS_URL ? fetch(ORDERS_URL, {
+      method: "POST",
+      mode: "no-cors",
+      body: new URLSearchParams({
+        orderNo, name: data.get("name") || "", phone: data.get("phone") || "",
+        email: data.get("email") || "", fulfillment: data.get("fulfillment") || "",
+        notes: data.get("notes") || "", total: money(subtotal), "bot-field": data.get("bot-field") || "",
+        items: JSON.stringify(lines.map((l) => ({ name: l.p.name, category: l.p.category, qty: l.qty, price: l.p.price }))),
+      }),
+    }).then(() => true, () => false) : Promise.resolve(false);
+
+    // Send to Netlify Forms (this also triggers the email notification).
+    const toNetlify = fetch("/", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams(data).toString(),
+    }).then((res) => res.ok, () => false);
+
+    const [sheetOk, netlifyOk] = await Promise.all([toSheet, toNetlify]);
+    const sent = netlifyOk || sheetOk;
 
     btn.disabled = false; btn.textContent = "Send order";
     const smsHref = `sms:${SHOP_PHONE}?&body=${encodeURIComponent(msg)}`;
