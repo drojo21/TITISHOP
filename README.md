@@ -2,23 +2,27 @@
 
 An online storefront for Marlyn Rodriguez ("Titi", Instagram @titi.rdz16): personal care and laundry deals, hosted on Netlify. Styled after the Titi Instagram brand: hot pink and black, comic "Mega Sale" lettering, neon signs.
 
-## How products work
+## Admin page: managing products
 
-Products load **live from the Google Sheet "Personal Care Price List"**, so editing the sheet updates the shop. Change a price, add a row, or set a category, and the change shows on the site after a refresh.
+Go to **https://titishop-rdz.netlify.app/admin/** and log in with the admin password. The password is stored as the `ADMIN_PASSWORD` environment variable in Netlify (Project configuration → Environment variables). To change it, edit that variable and redeploy.
 
-For this to work, the sheet must be shared as **Anyone with the link → Viewer** (Share button in Google Sheets).
-If the sheet can't be read, the site uses the copy in `products.csv` instead.
+On the admin page you can:
 
-Sheet columns the site uses (header row must start with `Product`):
+- **Add, edit, hide or delete products**: name, category, price, retail price, quantity (`0` = sold out), and a Show switch.
+- **Add or change photos**: tap the photo square. Photos are shrunk in the browser and stored on Netlify.
+- **Import a full inventory** from a CSV file or a Google Sheet link (the sheet must be shared as *Anyone with the link → Viewer*). You see a preview first. Then choose:
+  - **Update & add**: matches products by name and keeps existing photos.
+  - **Replace everything**: the file becomes the whole shop.
+- **Publish to shop**: nothing changes on the site until you publish. **Undo last publish** (in the ⋯ menu) brings back the previous list.
+- **Download CSV**: a backup of the current list.
 
-| Column | Used for |
-|---|---|
-| Product | Product name |
-| Your Price | Price charged |
-| Est. Retail | Crossed-out "compare at" price and the "Save X%" badge (optional) |
-| Category | Filters and collections |
-| Qty | Leave blank = available. Enter `0` = shows **Sold out** |
-| Image *(optional, add this column)* | Paste a photo URL to replace the icon tile |
+Import columns (the header row must include `Product` or `Name`): `Product`, `Your Price` (or `Price`), `Est. Retail`, `Category`, `Qty`, `Image` (photo URL), `Show` (yes/no).
+
+### Where the shop gets products
+
+1. The list published from the admin page (stored in Netlify Blobs). Once something is published, this always wins.
+2. If nothing has been published yet, the Google Sheet "Personal Care Price List", loaded live.
+3. If that also fails, `public/products.csv`.
 
 ## Orders
 
@@ -28,11 +32,11 @@ If sending fails, the customer is offered a pre-written text message to (520) 52
 
 ## Files
 
-- `index.html`: page layout
-- `styles.css`: design
-- `app.js`: loads products, handles the cart and checkout
-- `products.csv`: backup copy of the price list
-- `netlify.toml`: Netlify settings (no build step)
+- `public/`: the website (`index.html`, `styles.css`, `app.js`, `products.csv`, `assets/`)
+- `public/admin/`: the admin page
+- `netlify/functions/`: server code for the admin page (products, photo uploads, sheet import)
+- `netlify/lib/shop.mts`: shared code (password check, product validation)
+- `netlify.toml`: Netlify settings
 
 ## Orders spreadsheet (Google Sheets + Apps Script)
 

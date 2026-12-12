@@ -1,7 +1,17 @@
 [build]
-  publish = "."
+  publish = "public"
+  command = ""
+
+[functions]
+  directory = "netlify/functions"
 
 [[headers]]
   for = "/products.csv"
   [headers.values]
     Cache-Control = "public, max-age=300"
+
+[[headers]]
+  for = "/admin/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-store"

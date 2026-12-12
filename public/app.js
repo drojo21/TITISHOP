@@ -149,7 +149,27 @@
     } finally { clearTimeout(t); }
   }
 
+  // Inventory published from the admin page (/admin). Returns null until something is published.
+  async function loadPublished() {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 7000);
+    try {
+      const res = await fetch("/api/products", { signal: ctrl.signal, cache: "no-store" });
+      if (!res.ok) return null;
+      const data = await res.json();
+      if (!Array.isArray(data.products)) return null;
+      return data.products.map((p, i) => ({
+        id: p.id, name: p.name, price: Number(p.price),
+        retail: p.retail && p.retail > p.price ? Number(p.retail) : null,
+        category: p.category || "Other", image: p.image || "",
+        soldOut: p.qty !== null && p.qty !== undefined && p.qty <= 0, order: i,
+      })).filter((p) => p.name && Number.isFinite(p.price));
+    } catch { return null; } finally { clearTimeout(t); }
+  }
+
   async function loadProducts() {
+    const published = await loadPublished();
+    if (published) return { products: published, source: "admin" };
     for (const url of SHEET_URLS) {
       try { return { products: rowsToProducts(parseCSV(await fetchText(url))), source: "sheet" }; }
       catch (e) { console.info("Sheet source failed:", url, e.message); }
@@ -521,7 +541,7 @@
       const inStock = products.filter((p) => !p.soldOut).length;
       $("#heroCount").textContent = inStock;
       const min = Math.min(...products.map((p) => p.price));
-      $("#heroMin").textContent = priceLabel(min);
+      if (products.length) $("#heroMin").textContent = priceLabel(min);
       const maxSave = Math.max(0, ...products.filter((p) => p.retail).map((p) => Math.round((1 - p.price / p.retail) * 100)));
       if (maxSave) { $("#heroSave").textContent = maxSave + "%"; $("#annSave").textContent = maxSave + "%"; }
       renderChips();

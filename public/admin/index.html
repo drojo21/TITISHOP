@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Titi Shop Admin</title>
+  <link rel="icon" type="image/png" href="/assets/logo-small.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+  <!-- Login -->
+  <section class="login" id="loginView">
+    <form class="login-card" id="loginForm">
+      <img src="/assets/logo-small.png" alt="" width="72" height="72">
+      <h1>Titi Shop Admin</h1>
+      <p class="muted">Enter the admin password to manage your inventory.</p>
+      <label class="sr-only" for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password" placeholder="Password" required>
+      <button class="btn btn-primary btn-block" type="submit" id="loginBtn">Log in</button>
+      <p class="error" id="loginError" hidden></p>
+      <a class="muted small" href="/">← Back to the shop</a>
+    </form>
+  </section>
+
+  <!-- App -->
+  <div class="app" id="appView" hidden>
+    <header class="topbar">
+      <a class="brand" href="/" target="_blank" rel="noopener"><img src="/assets/logo-small.png" alt="" width="36" height="36">Titi<span>Shop</span> <em>Admin</em></a>
+      <div class="top-actions">
+        <button class="btn btn-primary" id="addBtn"><span aria-hidden="true">＋</span> Add product</button>
+        <button class="btn btn-ghost" id="importBtn">Import inventory</button>
+        <div class="menu">
+          <button class="btn btn-ghost icon-only" id="moreBtn" aria-haspopup="true" aria-expanded="false" aria-label="More options">⋯</button>
+          <div class="menu-list" id="moreMenu" hidden>
+            <button id="importBtn2">Import inventory</button>
+            <button id="exportBtn">Download inventory (CSV)</button>
+            <button id="restoreBtn">Undo last publish</button>
+            <a href="/" target="_blank" rel="noopener">View shop</a>
+            <button id="logoutBtn">Log out</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="notice" id="seedNotice" hidden>
+      <strong>Welcome!</strong> This is your current price list, loaded so you can start editing. Nothing changes on the shop until you click <strong>Publish</strong>.
+    </div>
+
+    <section class="stats" id="stats"></section>
+
+    <section class="filters">
+      <input type="search" id="search" placeholder="Search products" aria-label="Search products">
+      <select id="catFilter" aria-label="Filter by category"><option value="">All categories</option></select>
+      <select id="showFilter" aria-label="Show">
+        <option value="">Everything</option>
+        <option value="visible">Showing on shop</option>
+        <option value="hidden">Hidden</option>
+        <option value="soldout">Sold out</option>
+        <option value="nophoto">No photo</option>
+        <option value="changed">Unsaved changes</option>
+      </select>
+    </section>
+
+    <div class="list-head" aria-hidden="true">
+      <span>Photo</span><span>Product</span><span>Category</span><span>Price</span><span>Retail</span><span>Qty</span><span>Show</span><span></span>
+    </div>
+    <section class="list" id="list" aria-live="polite"></section>
+    <p class="empty" id="empty" hidden>No products match.</p>
+    <datalist id="catList"></datalist>
+  </div>
+
+  <!-- Save bar -->
+  <div class="savebar" id="savebar" hidden>
+    <span id="dirtyText">Unsaved changes</span>
+    <div>
+      <button class="btn btn-ghost light" id="discardBtn">Discard</button>
+      <button class="btn btn-accent" id="publishBtn">Publish to shop</button>
+    </div>
+  </div>
+
+  <!-- Import dialog -->
+  <div class="modal" id="importModal" role="dialog" aria-modal="true" aria-labelledby="importTitle" hidden>
+    <div class="modal-card">
+      <button class="close" data-close aria-label="Close">×</button>
+      <h2 id="importTitle">Import inventory</h2>
+      <p class="muted">Load a full price list from a CSV file or a Google Sheet. You'll see a preview first, and nothing goes live until you click <strong>Publish</strong>.</p>
+
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="csv" role="tab">CSV file</button>
+        <button class="tab" data-tab="sheet" role="tab">Google Sheet</button>
+      </div>
+
+      <div class="tab-panel" data-panel="csv">
+        <label class="drop" id="drop">
+          <input type="file" id="csvFile" accept=".csv,text/csv" hidden>
+          <strong>Choose a CSV file</strong>
+          <span class="muted small">or drag it here</span>
+        </label>
+      </div>
+      <div class="tab-panel" data-panel="sheet" hidden>
+        <label class="field">Google Sheet link
+          <input type="url" id="sheetUrl" placeholder="https://docs.google.com/spreadsheets/d/...">
+        </label>
+        <p class="muted small">The sheet must be shared as "Anyone with the link → Viewer".</p>
+        <button class="btn btn-primary" id="sheetLoadBtn">Load sheet</button>
+      </div>
+
+      <details class="help">
+        <summary>What columns does the file need?</summary>
+        <p>A header row with at least <b>Product</b> and <b>Your Price</b> (or <b>Price</b>). Optional: <b>Est. Retail</b>, <b>Category</b>, <b>Qty</b> (0 = sold out, blank = always available), <b>Image</b> (photo link), <b>Visible</b> (yes/no). Your current price list sheet already works as-is.</p>
+      </details>
+
+      <div id="preview" hidden>
+        <div class="preview-summary" id="previewSummary"></div>
+        <div class="preview-table" id="previewTable"></div>
+        <fieldset class="mode">
+          <legend>How should it be applied?</legend>
+          <label><input type="radio" name="mode" value="replace" checked> <span><b>Replace everything</b>: the shop will have exactly the products in this file.</span></label>
+          <label><input type="radio" name="mode" value="merge"> <span><b>Update &amp; add</b>: update matching products, add new ones, keep everything else.</span></label>
+        </fieldset>
+        <p class="muted small">Photos you've uploaded stay on matching products (matched by name) unless the file gives a new photo link.</p>
+        <button class="btn btn-primary btn-block" id="applyImportBtn">Apply to inventory</button>
+      </div>
+      <p class="error" id="importError" hidden></p>
+    </div>
+  </div>
+
+  <input type="file" id="photoInput" accept="image/*" hidden>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="admin.js"></script>
+</body>
+</html>
