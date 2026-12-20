@@ -23,6 +23,7 @@
       <input id="password" type="password" autocomplete="current-password" placeholder="Password" required>
       <button class="btn btn-primary btn-block" type="submit" id="loginBtn">Log in</button>
       <p class="error" id="loginError" hidden></p>
+      <p class="small"><a href="help.html">▶ Watch the how-to video</a></p>
       <a class="muted small" href="/">← Back to the shop</a>
     </form>
   </section>
@@ -41,6 +42,7 @@
             <button id="sortCatBtn">Group by category</button>
             <button id="exportBtn">Download inventory (CSV)</button>
             <button id="restoreBtn">Undo last publish</button>
+            <a href="help.html" target="_blank" rel="noopener">▶ How-to video</a>
             <a href="/" target="_blank" rel="noopener">View shop</a>
             <button id="logoutBtn">Log out</button>
           </div>
@@ -121,8 +123,8 @@
         <div class="preview-table" id="previewTable"></div>
         <fieldset class="mode">
           <legend>How should it be applied?</legend>
-          <label><input type="radio" name="mode" value="replace" checked> <span><b>Replace everything</b>: the shop will have exactly the products in this file.</span></label>
-          <label><input type="radio" name="mode" value="merge"> <span><b>Update &amp; add</b>: update matching products, add new ones, keep everything else.</span></label>
+          <label><input type="radio" name="mode" value="merge" checked> <span><b>Update &amp; add</b>: update matching products, add new ones, keep everything else.</span></label>
+          <label><input type="radio" name="mode" value="replace"> <span><b>Replace everything</b>: the shop will have exactly the products in this file.</span></label>
         </fieldset>
         <p class="muted small">Photos you've uploaded stay on matching products (matched by name) unless the file gives a new photo link.</p>
         <button class="btn btn-primary btn-block" id="applyImportBtn">Apply to inventory</button>

@@ -157,6 +157,8 @@ input, select, textarea { font: inherit; color: inherit; }
   .topbar .btn { padding: 9px 14px; }
 }
 @media (max-width: 520px) {
+  .menu { position: static; }
+  .menu-list { left: 0; right: 0; }
   #importBtn { display: none; }
   .brand { font-size: 20px; }
   .savebar { flex-direction: column; align-items: stretch; text-align: center; }
