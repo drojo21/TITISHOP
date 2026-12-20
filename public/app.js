@@ -21,16 +21,27 @@
   // Paste the deployment URL (ends in /exec) here. Leave "" to turn it off.
   const ORDERS_URL = "";
 
-  // Collections group several sheet categories together.
+  // Collections group categories together by keyword, so "Skincare", "Skin Care" and
+  // "Face Lotion" all land in Skin care. The category is checked first, then the product
+  // name. Order matters: the first group with a matching keyword wins.
   const GROUPS = {
-    "Skin Care": { title: "Skin care", cats: ["Skin Care", "Lotion"] },
-    "Hair": { title: "Hair care", cats: ["Hair Styling", "Hair Treatment", "Shampoo/Conditioner"] },
-    "Body Wash": { title: "Bath & body", cats: ["Body Wash", "Men's Body Wash", "Body Care", "Bar Soap", "Hand Soap"] },
-    "Deodorant": { title: "Deodorant", cats: ["Deodorant"] },
-    "Shaving": { title: "Shaving", cats: ["Shaving"] },
-    "Laundry": { title: "Laundry", cats: ["Laundry"] },
-    "Makeup": { title: "Makeup", cats: ["Makeup"] },
+    "Shaving": { title: "Shaving", words: ["shav", "razor", "blade", "aftershave"] },
+    "Deodorant": { title: "Deodorant", words: ["deodor", "antiperspir"] },
+    "Laundry": { title: "Laundry", words: ["laundry", "detergent", "softener", "fabric", "dryer", "bleach", "stain", "tide", "gain", "downy", "unstopables", "oxiclean", "all free", "purex", "snuggle"] },
+    "Makeup": { title: "Makeup", words: ["makeup", "make up", "cosmetic", "lip", "mascara", "eyeliner", "foundation", "concealer", "blush", "nail"] },
+    "Hair": { title: "Hair care", words: ["hair", "shampoo", "conditioner", "curl", "mousse", "hairspray", "styling"] },
+    "Skin Care": { title: "Skin care", words: ["skin", "face", "facial", "lotion", "moistur", "serum", "cleanser", "sunscreen", "spf", "acne", "micellar", "cream"] },
+    "Body Wash": { title: "Bath & body", words: ["body", "bath", "soap", "wash", "scrub", "shower", "hand", "perfume", "mist", "spray"] },
   };
+  const norm = (t) => " " + String(t || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim() + " ";
+  const hasWord = (text, words) => words.some((w) => text.includes(" " + w));
+  function groupOf(p) {
+    if (p._group !== undefined) return p._group;
+    const keys = Object.keys(GROUPS);
+    const cat = norm(p.category), name = norm(p.name);
+    p._group = keys.find((k) => hasWord(cat, GROUPS[k].words)) || keys.find((k) => hasWord(name, GROUPS[k].words)) || null;
+    return p._group;
+  }
 
   // ---- Look of each category tile ----------------------------------------
   const ICONS = {
@@ -62,7 +73,8 @@
     "Makeup": ["#ff9cc8", "#5c0630", "lips"],
     "Laundry": ["#efe0fb", "#6a2a96", "basket"],
   };
-  const styleFor = (cat) => STYLES[cat] || ["#f1edf4", "#3d3446", "bag"];
+  const GROUP_STYLE = { "Skin Care": "Skin Care", Hair: "Hair Styling", "Body Wash": "Body Wash", Deodorant: "Deodorant", Shaving: "Shaving", Laundry: "Laundry", Makeup: "Makeup" };
+  const styleOf = (p) => STYLES[p.category] || STYLES[GROUP_STYLE[groupOf(p)]] || ["#f1edf4", "#3d3446", "bag"];
 
   const BRANDS = ["Tree Hut", "Head & Shoulders", "Herbal Essences", "Old Spice", "Irish Spring", "Arm & Hammer",
     "Dove Men+Care", "Garnier Fructis", "SheaMoisture", "Palmer's", "Gain/Downy", "Bioré", "Gillette Venus"];
@@ -192,7 +204,7 @@
 
   // ---- Rendering: products -----------------------------------------------
   function media(p, cls = "card-media") {
-    const [bg, ink, ic] = styleFor(p.category);
+    const [bg, ink, ic] = styleOf(p);
     const save = p.retail ? Math.round((1 - p.price / p.retail) * 100) : 0;
     const badge = p.soldOut ? '<span class="badge soldout">Sold out</span>'
       : save >= 5 ? `<span class="badge">Save ${save}%</span>` : "";
@@ -209,7 +221,7 @@
 
   function matches(p) {
     const f = view.filter;
-    if (f.type === "group" && !GROUPS[f.value].cats.includes(p.category)) return false;
+    if (f.type === "group" && groupOf(p) !== f.value) return false;
     if (f.type === "cat" && p.category !== f.value) return false;
     if (view.query) {
       const hay = (p.name + " " + p.category).toLowerCase();
@@ -345,7 +357,7 @@
     $("#cartCount").style.display = count ? "grid" : "none";
     $("#cartFoot").style.display = lines.length ? "block" : "none";
     $("#cartItems").innerHTML = lines.length ? lines.map(({ p, qty }) => {
-      const [bg, ink, ic] = styleFor(p.category);
+      const [bg, ink, ic] = styleOf(p);
       return `<div class="line-item">
         <div class="li-thumb" style="--tile:${bg};--tile-ink:${ink}">${p.image ? `<img src="${esc(p.image)}" alt="">` : icon(ic)}</div>
         <div>
@@ -525,6 +537,14 @@
     });
   }
 
+  // Hide collection buttons and menu links that would show no products.
+  function showCollections() {
+    const counts = {};
+    products.forEach((p) => { const g = groupOf(p); if (g) counts[g] = (counts[g] || 0) + 1; });
+    $$("[data-collection]").forEach((el) => { el.hidden = !counts[el.dataset.collection]; });
+    $$("[data-nav]").forEach((el) => { if (el.dataset.nav !== "All") el.hidden = !counts[el.dataset.nav]; });
+  }
+
   // ---- Start -------------------------------------------------------------
   async function init() {
     $("#year").textContent = new Date().getFullYear();
@@ -544,6 +564,7 @@
       if (products.length) $("#heroMin").textContent = priceLabel(min);
       const maxSave = Math.max(0, ...products.filter((p) => p.retail).map((p) => Math.round((1 - p.price / p.retail) * 100)));
       if (maxSave) { $("#heroSave").textContent = maxSave + "%"; $("#annSave").textContent = maxSave + "%"; }
+      showCollections();
       renderChips();
       renderGrid();
       renderCart();

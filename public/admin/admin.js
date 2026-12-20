@@ -185,7 +185,13 @@
       <div class="c-retail"><span class="mlabel">Retail</span><input type="number" data-f="retail" value="${p.retail ?? ""}" min="0" step="0.01" inputmode="decimal" placeholder="—" aria-label="Estimated retail price"></div>
       <div class="c-qty"><span class="mlabel">Qty</span><input type="number" data-f="qty" value="${p.qty ?? ""}" min="0" step="1" inputmode="numeric" placeholder="∞" title="Leave blank if you don't track stock. 0 = sold out." aria-label="Quantity in stock"></div>
       <div class="c-show"><span class="mlabel">Show</span><label class="switch" title="Show on shop"><input type="checkbox" data-f="visible" ${p.visible ? "checked" : ""} aria-label="Show ${esc(p.name)} on the shop"><span></span></label></div>
-      <div class="c-del"><button class="del" data-act="delete" title="Delete product" aria-label="Delete ${esc(p.name)}">🗑</button></div>
+      <div class="c-acts">
+        <button class="act" data-act="up" title="Move up" aria-label="Move ${esc(p.name)} up">↑</button>
+        <button class="act" data-act="down" title="Move down" aria-label="Move ${esc(p.name)} down">↓</button>
+        <button class="act wide" data-act="below" title="Add a new product right below this one" aria-label="Add a product below ${esc(p.name)}">＋<span> Add below</span></button>
+        <button class="act wide" data-act="copy" title="Copy this product (adds it right below)" aria-label="Copy ${esc(p.name)}">⧉<span> Copy</span></button>
+        <button class="act del" data-act="delete" title="Delete product" aria-label="Delete ${esc(p.name)}">🗑</button>
+      </div>
     </div>`;
   }
 
@@ -243,6 +249,9 @@
     const act = btn.dataset.act;
     if (act === "photo") { photoTarget = id; $("#photoInput").value = ""; $("#photoInput").click(); }
     if (act === "unphoto") { p.image = ""; rerenderRow(id); renderStats(); renderSavebar(); }
+    if (act === "up" || act === "down") moveRow(id, act === "up" ? -1 : 1);
+    if (act === "below") insertAfter(id, blank(p.category), true);
+    if (act === "copy") insertAfter(id, { ...p, id: uniqueId(p.name || "product"), name: p.name ? p.name + " (copy)" : "" }, true);
     if (act === "delete") {
       if (!confirm(`Delete "${p.name || "this product"}"? It's removed from the shop when you publish.`)) return;
       products = products.filter((x) => x.id !== id);
@@ -256,14 +265,62 @@
     if (el && p) el.outerHTML = rowHTML(p);
   }
 
+  const blank = (category = "") => ({ id: uniqueId("new-product-" + Date.now().toString(36)), name: "", price: null, retail: null, category, qty: null, image: "", visible: true });
+
+  // Top "Add product" button: if a category is picked in the filter, the new product goes
+  // at the end of that category; otherwise at the top of the list.
   function addProduct() {
-    $("#search").value = ""; $("#catFilter").value = ""; $("#showFilter").value = "";
-    const id = uniqueId("new-product-" + Date.now().toString(36));
-    products.unshift({ id, name: "", price: null, retail: null, category: $("#catFilter").value || "", qty: null, image: "", visible: true });
+    const cat = $("#catFilter").value;
+    const item = blank(cat);
+    const lastOfCat = cat ? products.map((p) => p.category).lastIndexOf(cat) : -1;
+    $("#search").value = ""; $("#showFilter").value = "";
+    if (lastOfCat >= 0) products.splice(lastOfCat + 1, 0, item); else products.unshift(item);
     renderAll();
-    const input = $(`.row[data-id="${CSS.escape(id)}"] input.name`);
-    input?.focus();
-    input?.scrollIntoView({ block: "center", behavior: "smooth" });
+    focusRow(item.id, true);
+  }
+
+  function insertAfter(id, item, focusName) {
+    const i = products.findIndex((p) => p.id === id);
+    products.splice(i + 1, 0, item);
+    // Make sure the new row is visible even if a search or filter is on.
+    const shown = visibleRows();
+    if (!shown.includes(item)) { $("#search").value = ""; $("#showFilter").value = ""; if ($("#catFilter").value !== item.category) $("#catFilter").value = ""; }
+    renderAll();
+    focusRow(item.id, focusName);
+  }
+
+  // Move a product one place up or down among the rows you can see.
+  function moveRow(id, dir) {
+    const shown = visibleRows();
+    const pos = shown.findIndex((p) => p.id === id);
+    const other = shown[pos + dir];
+    if (!other) return;
+    const item = products.splice(products.findIndex((p) => p.id === id), 1)[0];
+    const j = products.findIndex((p) => p.id === other.id);
+    products.splice(dir < 0 ? j : j + 1, 0, item);
+    renderList(); renderSavebar();
+    focusRow(id, false, dir < 0 ? "up" : "down");
+  }
+
+  function focusRow(id, focusName, keepBtn) {
+    const row = $(`.row[data-id="${CSS.escape(id)}"]`);
+    if (!row) return;
+    row.classList.add("flash");
+    setTimeout(() => row.classList.remove("flash"), 900);
+    if (focusName) { const input = row.querySelector("input.name"); input.focus(); input.select(); }
+    if (keepBtn) row.querySelector(`[data-act="${keepBtn}"]`)?.focus({ preventScroll: true });
+    row.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+
+  // Put products of the same category next to each other (keeps their order inside each category).
+  function groupByCategory() {
+    closeMenu();
+    const firstSeen = new Map();
+    products.forEach((p, i) => { const k = (p.category || "").trim().toLowerCase(); if (!firstSeen.has(k)) firstSeen.set(k, i); });
+    const key = (p) => firstSeen.get((p.category || "").trim().toLowerCase());
+    products = products.map((p, i) => [p, i]).sort((a, b) => key(a[0]) - key(b[0]) || a[1] - b[1]).map(([p]) => p);
+    renderList(); renderSavebar();
+    toast("Grouped by category. Press Publish to save the new order.");
   }
 
   // ---- Photos ----------------------------------------------------------------
@@ -516,6 +573,7 @@
     $("#publishBtn").addEventListener("click", publish);
     $("#discardBtn").addEventListener("click", discard);
     $("#exportBtn").addEventListener("click", exportCsv);
+    $("#sortCatBtn").addEventListener("click", groupByCategory);
     $("#restoreBtn").addEventListener("click", restore);
     $("#logoutBtn").addEventListener("click", () => {
       if (dirtyInfo().any && !confirm("You have unsaved changes. Log out anyway?")) return;

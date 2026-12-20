@@ -38,6 +38,7 @@
           <button class="btn btn-ghost icon-only" id="moreBtn" aria-haspopup="true" aria-expanded="false" aria-label="More options">⋯</button>
           <div class="menu-list" id="moreMenu" hidden>
             <button id="importBtn2">Import inventory</button>
+            <button id="sortCatBtn">Group by category</button>
             <button id="exportBtn">Download inventory (CSV)</button>
             <button id="restoreBtn">Undo last publish</button>
             <a href="/" target="_blank" rel="noopener">View shop</a>
@@ -67,7 +68,7 @@
     </section>
 
     <div class="list-head" aria-hidden="true">
-      <span>Photo</span><span>Product</span><span>Category</span><span>Price</span><span>Retail</span><span>Qty</span><span>Show</span><span></span>
+      <span>Photo</span><span>Product</span><span>Category</span><span>Price</span><span>Retail</span><span>Qty</span><span>Show</span><span>Move / add</span>
     </div>
     <section class="list" id="list" aria-live="polite"></section>
     <p class="empty" id="empty" hidden>No products match.</p>
