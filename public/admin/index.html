@@ -70,7 +70,7 @@
     </section>
 
     <div class="list-head" aria-hidden="true">
-      <span>Photo</span><span>Product</span><span>Category</span><span>Price</span><span>Retail</span><span>Qty</span><span>Show</span><span>Move / add</span>
+      <span>Photo</span><span>Product</span><span>Category</span><span>Price</span><span>Retail</span><span title="How many you have on hand. Customers can't order more than this. Blank = no limit.">Qty</span><span>Show</span><span>Move / add</span>
     </div>
     <section class="list" id="list" aria-live="polite"></section>
     <p class="empty" id="empty" hidden>No products match.</p>
@@ -115,7 +115,7 @@
 
       <details class="help">
         <summary>What columns does the file need?</summary>
-        <p>A header row with at least <b>Product</b> and <b>Your Price</b> (or <b>Price</b>). Optional: <b>Est. Retail</b>, <b>Category</b>, <b>Qty</b> (0 = sold out, blank = always available), <b>Image</b> (photo link), <b>Visible</b> (yes/no). Your current price list sheet already works as-is.</p>
+        <p>A header row with at least <b>Product</b> and <b>Your Price</b> (or <b>Price</b>). Optional: <b>Est. Retail</b>, <b>Category</b>, <b>Qty</b> (stock on hand: customers can't order more than this; 0 = sold out, blank = no limit), <b>Image</b> (photo link), <b>Visible</b> (yes/no). Your current price list sheet already works as-is.</p>
       </details>
 
       <div id="preview" hidden>

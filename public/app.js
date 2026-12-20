@@ -141,6 +141,7 @@
         retail: retail && retail > price ? retail : null,
         category: (r[iCat] || "Other").trim() || "Other",
         image: iImg >= 0 ? (r[iImg] || "").trim() : "",
+        stock: qty === null ? null : Math.max(0, Math.floor(qty)),
         soldOut: qty !== null && qty <= 0,
         order: idx,
       });
@@ -174,6 +175,7 @@
         id: p.id, name: p.name, price: Number(p.price),
         retail: p.retail && p.retail > p.price ? Number(p.retail) : null,
         category: p.category || "Other", image: p.image || "",
+        stock: p.qty === null || p.qty === undefined ? null : Math.max(0, Math.floor(Number(p.qty))),
         soldOut: p.qty !== null && p.qty !== undefined && p.qty <= 0, order: i,
       })).filter((p) => p.name && Number.isFinite(p.price));
     } catch { return null; } finally { clearTimeout(t); }
@@ -207,6 +209,7 @@
     const [bg, ink, ic] = styleOf(p);
     const save = p.retail ? Math.round((1 - p.price / p.retail) * 100) : 0;
     const badge = p.soldOut ? '<span class="badge soldout">Sold out</span>'
+      : p.stock !== null && p.stock <= 3 ? `<span class="badge low">Only ${p.stock} left</span>`
       : save >= 5 ? `<span class="badge">Save ${save}%</span>` : "";
     const art = p.image
       ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy">`
@@ -307,6 +310,7 @@
             <li>Questions? Text <a href="sms:${SHOP_PHONE}">(520) 526-4710</a></li>
           </ul>
           ${p.soldOut ? `<button class="btn btn-primary btn-block" disabled>Sold out</button>` : `
+          ${p.stock !== null ? `<div class="stock-note" id="pmStock">${p.stock} in stock</div>` : ""}
           <div class="pm-actions">
             <div class="qty"><button data-pmq="-1" aria-label="Less">−</button><span id="pmQty">1</span><button data-pmq="1" aria-label="More">+</button></div>
             <button class="btn btn-primary" id="pmAdd">Add to cart · ${priceLabel(p.price)}</button>
@@ -314,11 +318,18 @@
         </div>
       </div>`;
     let q = 1;
+    const room = () => Math.max(0, maxFor(p) - (cart[p.id] || 0));
     const update = () => {
+      if (p.soldOut) return;
+      const left = room();
       $("#pmQty").textContent = q;
-      $("#pmAdd").textContent = `Add to cart · ${money(p.price * q)}`;
+      $("#pmAdd").textContent = left ? `Add to cart · ${money(p.price * q)}` : "All in your cart";
+      $("#pmAdd").disabled = !left;
+      $('[data-pmq="1"]').disabled = q >= left;
+      if ($("#pmStock") && cart[p.id]) $("#pmStock").textContent = `${p.stock} in stock · ${cart[p.id]} in your cart`;
     };
-    $$("[data-pmq]").forEach((b) => b.addEventListener("click", () => { q = Math.max(1, Math.min(99, q + +b.dataset.pmq)); update(); }));
+    $$("[data-pmq]").forEach((b) => b.addEventListener("click", () => { q = Math.max(1, Math.min(Math.max(1, room()), q + +b.dataset.pmq)); update(); }));
+    update();
     $("#pmAdd")?.addEventListener("click", () => { addToCart(p.id, q); closeModal("#productModal"); openCart(); });
     openModal("#productModal");
   }
@@ -337,18 +348,41 @@
     return { lines, subtotal, savings, count };
   }
 
+  // Most of one item a customer can order: what's on hand (Qty in the admin), or 99 if not tracked.
+  const maxFor = (p) => (p && p.stock !== null && p.stock !== undefined ? p.stock : 99);
+
   function addToCart(id, qty = 1) {
-    cart[id] = Math.min(99, (cart[id] || 0) + qty);
+    const p = byId.get(id), max = maxFor(p), have = cart[id] || 0;
+    if (have >= max) { toast(max ? `Sorry, only ${max} in stock, and they're all in your cart.` : "Sorry, that one is sold out."); return; }
+    cart[id] = Math.min(max, have + qty);
     saveCart();
     renderCart();
     const c = $("#cartCount");
     c.classList.remove("bump"); void c.offsetWidth; c.classList.add("bump");
-    toast(`Added to cart: ${byId.get(id).name}`);
+    toast(have + qty > max ? `Only ${max} in stock. Your cart has all ${max}.` : `Added to cart: ${p.name}`);
   }
   function setQty(id, qty) {
-    if (qty <= 0) delete cart[id]; else cart[id] = Math.min(99, qty);
+    const max = maxFor(byId.get(id));
+    if (qty > max) toast(`Only ${max} in stock.`);
+    if (qty <= 0 || max <= 0) delete cart[id]; else cart[id] = Math.min(max, qty);
     saveCart();
     renderCart();
+  }
+
+  // Bring the cart back within stock (stock may have changed since it was filled). Returns what changed.
+  function clampCart() {
+    const changed = [];
+    for (const [id, q] of Object.entries(cart)) {
+      const p = byId.get(id);
+      if (!p) continue;
+      const max = maxFor(p);
+      if (q > max) {
+        changed.push(max ? `${p.name} (only ${max} left)` : `${p.name} (sold out)`);
+        if (max) cart[id] = max; else delete cart[id];
+      }
+    }
+    if (changed.length) saveCart();
+    return changed;
   }
 
   function renderCart() {
@@ -363,7 +397,8 @@
         <div>
           <p class="li-name">${esc(p.name)}</p>
           <div class="li-price">${priceLabel(p.price)} each</div>
-          <div class="qty"><button data-q="${p.id}" data-d="-1" aria-label="Less">−</button><span>${qty}</span><button data-q="${p.id}" data-d="1" aria-label="More">+</button></div>
+          <div class="qty"><button data-q="${p.id}" data-d="-1" aria-label="Less">−</button><span>${qty}</span><button data-q="${p.id}" data-d="1" aria-label="More" ${qty >= maxFor(p) ? "disabled" : ""}>+</button></div>
+          ${p.stock !== null && qty >= p.stock ? `<div class="li-stock">That's all we have</div>` : ""}
         </div>
         <div><div class="li-total">${money(p.price * qty)}</div><button class="remove" data-remove="${p.id}">Remove</button></div>
       </div>`;
@@ -380,6 +415,7 @@
   }
 
   function openCheckout() {
+    if (products.length && clampCart().length) renderCart();
     const { lines, subtotal, savings } = cartTotals();
     if (!lines.length) return;
     $("#checkoutSummary").innerHTML = lines.map((l) =>
@@ -394,6 +430,19 @@
   async function submitOrder(e) {
     e.preventDefault();
     const form = e.target;
+    const btn0 = $("#placeOrderBtn");
+    btn0.disabled = true; btn0.textContent = "Checking stock…";
+    const fresh = document.documentElement.dataset.source === "admin" ? await loadPublished() : null;
+    btn0.disabled = false; btn0.textContent = "Send order";
+    if (fresh) fresh.forEach((np) => { const op = byId.get(np.id); if (op) { op.stock = np.stock; op.soldOut = np.soldOut; } });
+    const changed = clampCart();
+    if (changed.length) {
+      renderCart(); renderGrid(); openCheckout();
+      const err = $("#formError");
+      err.textContent = "Stock just changed, so we updated your cart: " + changed.join(", ") + ". Please check it and send again.";
+      err.hidden = false;
+      return;
+    }
     const { lines, subtotal } = cartTotals();
     if (!lines.length) return;
     const orderNo = "T" + Date.now().toString(36).toUpperCase().slice(-6);
@@ -463,7 +512,7 @@
   const lock = () => document.body.classList.toggle("locked", !!anyOpen());
   function openModal(sel) { $(sel).classList.add("open"); $(sel).setAttribute("aria-hidden", "false"); lock(); }
   function closeModal(sel) { $(sel).classList.remove("open"); $(sel).setAttribute("aria-hidden", "true"); lock(); }
-  function openCart() { renderCart(); $("#cartDrawer").classList.add("open"); $("#cartDrawer").setAttribute("aria-hidden", "false"); $("#overlay").classList.add("show"); lock(); }
+  function openCart() { if (products.length) clampCart(); renderCart(); $("#cartDrawer").classList.add("open"); $("#cartDrawer").setAttribute("aria-hidden", "false"); $("#overlay").classList.add("show"); lock(); }
   function closeCart() { $("#cartDrawer").classList.remove("open"); $("#cartDrawer").setAttribute("aria-hidden", "true"); $("#overlay").classList.remove("show"); lock(); }
   function closeAll() {
     closeCart();
@@ -567,7 +616,9 @@
       showCollections();
       renderChips();
       renderGrid();
+      const trimmed = clampCart();
       renderCart();
+      if (trimmed.length) toast("We updated your cart to match what's in stock: " + trimmed.join(", "));
     } catch (err) {
       console.error(err);
       $("#resultCount").textContent = "";
