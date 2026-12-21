@@ -98,3 +98,59 @@ export function validateProducts(input: unknown): Product[] {
     };
   });
 }
+
+// ---- Orders -------------------------------------------------------------
+// Each order is one blob, keyed "<13-digit ms timestamp>-<order no>" so keys sort by time.
+export const ordersStore = () => getStore({ name: "orders", consistency: "strong" });
+
+export type OrderItem = { id: string; name: string; qty: number; price: number };
+export type StockChange = { id: string; name: string; qty: number; before: number; after: number };
+export type Order = {
+  key: string;
+  orderNo: string;
+  createdAt: string;
+  status: "new" | "completed" | "cancelled";
+  name: string;
+  phone: string;
+  email: string;
+  fulfillment: string;
+  notes: string;
+  items: OrderItem[];
+  total: number;
+  completedAt?: string | null;
+  stock?: StockChange[]; // what "Mark completed" took off Qty, so it can be put back exactly
+  untracked?: string[];  // items whose Qty is blank (no limit) or no longer in the inventory
+};
+
+const ORDER_KEY_RE = /^\d{13}-[A-Z0-9]{1,12}$/;
+export const isOrderKey = (k: string) => ORDER_KEY_RE.test(k);
+
+/**
+ * Changes Qty in the published inventory by delta[id] (negative = take off stock), never below 0.
+ * Products with a blank Qty, or no longer listed, are left alone. Retries if another save lands first.
+ */
+export async function adjustStock(delta: Map<string, number>) {
+  const store = shopStore();
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const got = await store.getWithMetadata(PRODUCTS_KEY, { type: "json" });
+    const catalog = got?.data as Catalog | null;
+    if (!catalog || !Array.isArray(catalog.products)) return { changes: [] as StockChange[], skipped: [...delta.keys()], prevUpdatedAt: null, updatedAt: null };
+    const changes: StockChange[] = [];
+    const skipped: string[] = [];
+    const byId = new Map(catalog.products.map((p) => [p.id, p]));
+    for (const [id, d] of delta) {
+      const p = byId.get(id);
+      if (!p || p.qty === null || p.qty === undefined) { skipped.push(id); continue; }
+      const before = p.qty;
+      const after = Math.max(0, Math.min(1_000_000, before + d));
+      p.qty = after;
+      changes.push({ id, name: p.name, qty: Math.abs(after - before), before, after });
+    }
+    if (!changes.length) return { changes, skipped, prevUpdatedAt: catalog.updatedAt, updatedAt: catalog.updatedAt };
+    const prevUpdatedAt = catalog.updatedAt;
+    const next: Catalog = { updatedAt: new Date().toISOString(), products: catalog.products };
+    const res = await store.setJSON(PRODUCTS_KEY, next, got?.etag ? { onlyIfMatch: got.etag } : {});
+    if (res.modified !== false) return { changes, skipped, prevUpdatedAt, updatedAt: next.updatedAt };
+  }
+  throw new Error("The inventory is busy right now. Please try again.");
+}

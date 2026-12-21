@@ -50,6 +50,26 @@
       </div>
     </header>
 
+    <nav class="views" role="tablist" aria-label="Sections">
+      <button class="view-tab active" data-view="products" role="tab">Products</button>
+      <button class="view-tab" data-view="orders" role="tab">Orders <span class="count" id="newOrders" hidden></span></button>
+    </nav>
+
+    <section class="orders-view" id="ordersView" hidden>
+      <div class="orders-bar">
+        <select id="orderFilter" aria-label="Which orders">
+          <option value="new">New</option>
+          <option value="completed">Completed</option>
+          <option value="cancelled">Cancelled</option>
+          <option value="">All orders</option>
+        </select>
+        <button class="btn btn-ghost" id="refreshOrders">↻ Refresh</button>
+      </div>
+      <p class="muted small orders-tip">When an order is picked up and paid, tap <b>✓ Mark completed</b>. Its items come off <b>Qty</b> by themselves. <b>Undo</b> puts them back.</p>
+      <div id="orderList"></div>
+    </section>
+
+    <div id="productsView">
     <div class="notice" id="seedNotice" hidden>
       <strong>Welcome!</strong> This is your current price list, loaded so you can start editing. Nothing changes on the shop until you click <strong>Publish</strong>.
     </div>
@@ -75,6 +95,7 @@
     <section class="list" id="list" aria-live="polite"></section>
     <p class="empty" id="empty" hidden>No products match.</p>
     <datalist id="catList"></datalist>
+    </div>
   </div>
 
   <!-- Save bar -->

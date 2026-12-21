@@ -466,6 +466,18 @@
       }),
     }).then(() => true, () => false) : Promise.resolve(false);
 
+    // Save to the admin's Orders tab (where "Mark completed" takes items off stock).
+    const toAdmin = fetch("/api/orders", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        orderNo, name: data.get("name") || "", phone: data.get("phone") || "",
+        email: data.get("email") || "", fulfillment: data.get("fulfillment") || "",
+        notes: data.get("notes") || "", "bot-field": data.get("bot-field") || "",
+        items: lines.map((l) => ({ id: l.p.id, name: l.p.name, qty: l.qty, price: l.p.price })),
+      }),
+    }).then((res) => res.ok, () => false);
+
     // Send to Netlify Forms (this also triggers the email notification).
     const toNetlify = fetch("/", {
       method: "POST",
@@ -473,8 +485,8 @@
       body: new URLSearchParams(data).toString(),
     }).then((res) => res.ok, () => false);
 
-    const [sheetOk, netlifyOk] = await Promise.all([toSheet, toNetlify]);
-    const sent = netlifyOk || sheetOk;
+    const [sheetOk, netlifyOk, adminOk] = await Promise.all([toSheet, toNetlify, toAdmin]);
+    const sent = netlifyOk || sheetOk || adminOk;
 
     btn.disabled = false; btn.textContent = "Send order";
     const smsHref = `sms:${SHOP_PHONE}?&body=${encodeURIComponent(msg)}`;

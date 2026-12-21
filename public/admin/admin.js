@@ -537,6 +537,7 @@
       sessionSet(PW_KEY, password);
       $("#loginView").hidden = true; $("#appView").hidden = false;
       await load();
+      loadOrders(false);
     } catch (ex) {
       password = ""; sessionSet(PW_KEY, "");
       $("#loginView").hidden = false; $("#appView").hidden = true;
@@ -550,6 +551,115 @@
     $("#appView").hidden = true; $("#savebar").hidden = true; $("#loginView").hidden = false;
     $("#password").value = "";
     if (typeof msg === "string") { $("#loginError").textContent = msg; $("#loginError").hidden = false; }
+  }
+
+  // ---- Orders --------------------------------------------------------------
+  let orders = [];
+  const STATUS = { new: "New", completed: "Completed", cancelled: "Cancelled" };
+  const when = (iso) => { try { return new Date(iso).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }); } catch { return ""; } };
+  const savedQty = (id) => { const s = saved.get(id); if (!s) return undefined; try { return JSON.parse(s).qty; } catch { return undefined; } };
+
+  async function loadOrders(showErr) {
+    try {
+      const data = await api("/api/admin/orders");
+      orders = data.orders || [];
+      renderOrders();
+    } catch (err) { if (showErr) toast(err.message, true); }
+  }
+
+  function stockNote(o, i) {
+    if (o.status === "completed") {
+      const c = (o.stock || []).find((x) => x.id === i.id);
+      if (c) return `<span class="o-stock">Qty ${c.before} → <b>${c.after}</b></span>`;
+      return `<span class="o-stock muted">Qty not tracked</span>`;
+    }
+    if (o.status !== "new") return "";
+    const q = i.id ? savedQty(i.id) : undefined;
+    if (q === undefined) return `<span class="o-stock muted">Not in inventory</span>`;
+    if (q === null) return `<span class="o-stock muted">No limit</span>`;
+    if (q < i.qty) return `<span class="o-stock warn">Only ${q} in stock</span>`;
+    return `<span class="o-stock muted">${q} in stock</span>`;
+  }
+
+  function orderHTML(o) {
+    const acts = o.status === "new"
+      ? `<button class="btn btn-primary" data-oact="complete">✓ Mark completed</button><button class="btn btn-ghost" data-oact="cancel">Cancel order</button>`
+      : o.status === "completed"
+        ? `<button class="btn btn-ghost" data-oact="reopen">↶ Undo complete</button>`
+        : `<button class="btn btn-ghost" data-oact="reopen">Reopen</button><button class="btn btn-ghost danger" data-oact="delete">Delete</button>`;
+    return `<article class="order ${o.status}" data-key="${esc(o.key)}">
+      <div class="o-head">
+        <b class="o-no">#${esc(o.orderNo)}</b>
+        <span class="pill ${o.status}">${STATUS[o.status] || esc(o.status)}</span>
+        <span class="muted small">${esc(when(o.createdAt))}</span>
+        <b class="o-total">${money(o.total)}</b>
+      </div>
+      <div class="o-who"><b>${esc(o.name)}</b> · <a href="tel:${esc(o.phone)}">${esc(o.phone)}</a>${o.email ? ` · <a href="mailto:${esc(o.email)}">${esc(o.email)}</a>` : ""}${o.fulfillment ? ` · ${esc(o.fulfillment)}` : ""}</div>
+      ${o.notes ? `<div class="o-notes">“${esc(o.notes)}”</div>` : ""}
+      <ul class="o-items">${o.items.map((i) => `<li><span>${i.qty} × ${esc(i.name)} <span class="muted">@ ${money(i.price)}</span></span>${stockNote(o, i)}</li>`).join("")}</ul>
+      <div class="o-acts">${acts}</div>
+    </article>`;
+  }
+
+  function renderOrders() {
+    const n = orders.filter((o) => o.status === "new").length;
+    $("#newOrders").textContent = n; $("#newOrders").hidden = !n;
+    const f = $("#orderFilter").value;
+    const list = orders.filter((o) => !f || o.status === f);
+    $("#orderList").innerHTML = list.length ? list.map(orderHTML).join("")
+      : `<p class="empty">${f === "new" ? "No new orders right now." : "No orders here yet."}</p>`;
+  }
+
+  /** Brings the products list in line with a stock change made on the server, without losing unsaved edits. */
+  function applyStock(st) {
+    if (!st || !st.changes.length) return [];
+    const kept = [];
+    st.changes.forEach((c) => {
+      const p = products.find((x) => x.id === c.id);
+      const s = saved.get(c.id);
+      if (!p || !s) return;
+      const untouched = clean(p).qty === savedQty(c.id);
+      const obj = JSON.parse(s); obj.qty = c.qty; saved.set(c.id, JSON.stringify(obj));
+      if (untouched) p.qty = c.qty; else kept.push(p.name);
+    });
+    if (updatedAt === st.prevUpdatedAt) updatedAt = st.updatedAt;
+    renderAll();
+    return kept;
+  }
+
+  async function orderAction(btn) {
+    const card = btn.closest(".order"), key = card.dataset.key, action = btn.dataset.oact;
+    const o = orders.find((x) => x.key === key);
+    if (action === "cancel" && !confirm(`Cancel order #${o.orderNo}?`)) return;
+    if (action === "delete" && !confirm(`Delete order #${o.orderNo} for good?`)) return;
+    if (action === "reopen" && o.status === "completed" && !confirm(`Undo completing #${o.orderNo}? Its items go back into Qty.`)) return;
+    $$("button", card).forEach((b) => (b.disabled = true));
+    try {
+      const data = await api("/api/admin/orders", { method: "POST", body: JSON.stringify({ key, action }) });
+      if (data.deleted) orders = orders.filter((x) => x.key !== key);
+      else orders = orders.map((x) => (x.key === key ? data.order : x));
+      const kept = applyStock(data.stock);
+      renderOrders();
+      const moved = data.stock ? data.stock.changes.length : 0;
+      const msg = {
+        complete: moved ? `Order #${o.orderNo} completed. Qty now: ${(data.order.stock || []).map((c) => `${c.name} ${c.before} → ${c.after}`).join(", ")}.` : `Order #${o.orderNo} completed. Nothing to take off Qty (no limits set).`,
+        reopen: moved ? `Order #${o.orderNo} reopened. Items are back in Qty.` : `Order #${o.orderNo} reopened.`,
+        cancel: moved ? `Order #${o.orderNo} cancelled. Items are back in Qty.` : `Order #${o.orderNo} cancelled.`,
+        delete: `Order #${o.orderNo} deleted.`,
+      }[action];
+      toast(kept.length ? `${msg} Note: you have unsaved Qty edits on ${kept.join(", ")}; publishing will use your numbers.` : msg, kept.length > 0);
+    } catch (err) {
+      toast(err.message, true);
+      $$("button", card).forEach((b) => (b.disabled = false));
+    }
+  }
+
+  function showView(v) {
+    $$(".view-tab").forEach((t) => t.classList.toggle("active", t.dataset.view === v));
+    $("#productsView").hidden = v !== "products";
+    $("#ordersView").hidden = v !== "orders";
+    $("#addBtn").hidden = $("#importBtn").hidden = v !== "products";
+    if (v === "orders") { renderOrders(); loadOrders(true); }
   }
 
   // ---- Small UI bits ---------------------------------------------------------
@@ -575,6 +685,10 @@
     $("#exportBtn").addEventListener("click", exportCsv);
     $("#sortCatBtn").addEventListener("click", groupByCategory);
     $("#restoreBtn").addEventListener("click", restore);
+    $$(".view-tab").forEach((t) => t.addEventListener("click", () => showView(t.dataset.view)));
+    $("#orderFilter").addEventListener("change", renderOrders);
+    $("#refreshOrders").addEventListener("click", () => loadOrders(true));
+    $("#orderList").addEventListener("click", (e) => { const b = e.target.closest("[data-oact]"); if (b) orderAction(b); });
     $("#logoutBtn").addEventListener("click", () => {
       if (dirtyInfo().any && !confirm("You have unsaved changes. Log out anyway?")) return;
       logout();

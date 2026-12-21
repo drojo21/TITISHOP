@@ -26,6 +26,12 @@ Import columns (the header row must include `Product` or `Name`): `Product`, `Yo
 
 ## Orders
 
+Every order is also saved on the site (Netlify Blobs store `orders`) and listed in the admin's **Orders** tab.
+**✓ Mark completed** takes the order's items off each product's Qty (products with a blank Qty are left alone);
+**↶ Undo complete** or **Cancel** puts them back. New orders don't hold stock, so Qty only drops once an order is completed.
+Cancelled orders can be deleted. APIs: `POST /api/orders` (public, used by the shop), `GET/POST /api/admin/orders` (password).
+
+
 Checkout sends the order through **Netlify Forms** (form name `order`). No card is collected online; the customer pays at pickup.
 To get an email for each order, in Netlify go to **Forms → Form notifications → Add notification → Email** and enter 143marlyn@gmail.com.
 If sending fails, the customer is offered a pre-written text message to (520) 526-4710, or an email.
