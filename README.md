@@ -33,7 +33,7 @@ Cancelled orders can be deleted. APIs: `POST /api/orders` (public, used by the s
 
 
 Checkout sends the order through **Netlify Forms** (form name `order`). No card is collected online; the customer pays at pickup.
-To get an email for each order, in Netlify go to **Forms → Form notifications → Add notification → Email** and enter 143marlyn@gmail.com.
+To get an email for each order, in Netlify go to **Forms → Form notifications → Add notification → Email** and enter Titi.rdz1616@gmail.com.
 If sending fails, the customer is offered a pre-written text message to (520) 526-4710, or an email.
 
 ## Files

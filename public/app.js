@@ -15,7 +15,7 @@
   ];
   const FALLBACK_URL = "products.csv";
   const SHOP_PHONE = "+15205264710";
-  const SHOP_EMAIL = "143marlyn@gmail.com";
+  const SHOP_EMAIL = "Titi.rdz1616@gmail.com";
   const CART_KEY = "titishop-cart-v1";
   // Google Apps Script web app that saves orders to the "Titi Shop Orders" sheet.
   // Paste the deployment URL (ends in /exec) here. Leave "" to turn it off.
